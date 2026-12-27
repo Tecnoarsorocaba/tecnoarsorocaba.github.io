@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tecnoar contra o Mofo</title>
+<meta name="description" content="Jogo da Tecnoar: ajude o técnico a vencer o Mofo e entre no ranking!">
+<meta property="og:title" content="Tecnoar contra o Mofo">
+<meta property="og:description" content="Vença o Mofo, entre no ranking e ganhe 10% de desconto na higienização.">
+<meta property="og:image" content="https://tecnoarsorocaba.com.br/icone.png">
+<link rel="icon" href="/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dce8f4,#0a1520);--ink:light-dark(#0f2133,#e4eef7);--sub:light-dark(#3c5670,#9db4c9);--az:#1fb0ec;--mar:#1B3A5C}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;padding:12px 10px 30px}
+h1{font-size:clamp(26px,7vw,40px);line-height:1.05;margin:0 0 10px;font-weight:700;text-align:center}
+.sub{color:var(--sub);margin:0 0 16px;font-size:16px}
+.con{position:relative;background:var(--mar);border-radius:18px 18px 54px 18px;padding:10px 10px 16px;box-shadow:0 14px 40px #0006,inset 0 -6px 0 #0003}
+.tela{position:relative;border:6px solid #0d2133;border-radius:10px;background:#000;overflow:hidden}
+canvas{display:block;width:100%;aspect-ratio:5/6}
+.dlg{position:absolute;left:6px;right:6px;bottom:6px;background:#0a1622ee;border:2px solid var(--az);color:#fff;padding:8px 10px 18px;font-size:15px;line-height:1.35;border-radius:4px;cursor:pointer}
+.dlg b{color:var(--az);display:block}
+.dlg::after{content:'▼';position:absolute;right:8px;bottom:2px;font-size:11px;color:var(--az);animation:pisca 1s steps(2) infinite}
+@keyframes pisca{50%{opacity:0}}
+.hud{position:absolute;inset:6px 6px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.bar{background:#0a1622dd;color:#fff;font-size:13px;padding:3px 6px;border-radius:3px;width:46%}
+.bar i{display:block;height:6px;background:#333;margin-top:2px}.bar i s{display:block;height:100%;background:#4cd36a;transition:width .3s}
+.bar.m i s{background:#e0503c}
+.ctl{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:0 6px;min-height:156px}
+.marca{color:#ffffff99;font-size:13px;text-align:center;margin-top:10px}
+.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px)}
+.pad button{background:#0d2133;border:0;color:#9db4c9;font-size:18px;touch-action:none}
+.pad .u{grid-area:1/2;border-radius:8px 8px 0 0}.pad .l{grid-area:2/1;border-radius:8px 0 0 8px}.pad .r{grid-area:2/3;border-radius:0 8px 8px 0}.pad .d{grid-area:3/2;border-radius:0 0 8px 8px}.pad .c{grid-area:2/2;pointer-events:none}
+.a{width:72px;height:72px;border-radius:50%;background:var(--az);border:0;color:#0a1622;font:700 24px Fredoka;box-shadow:0 5px 0 #0c6f99;touch-action:none}
+.a:active{transform:translateY(3px);box-shadow:0 2px 0 #0c6f99}
+.menu{display:grid;gap:8px;width:100%}
+.menu button{min-height:48px;border:0;border-radius:8px;background:#0d2133;color:#fff;font:600 16px Fredoka;text-align:left;padding:8px 14px;display:flex;justify-content:space-between;gap:8px}
+.menu button span{color:#9db4c9;font-weight:400;font-size:14px}
+.menu button:disabled{opacity:.4}
+.menu button:not(:disabled):hover{background:#12304a}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.fim{color:#fff;display:flex;flex-direction:column;padding:8px 4px;gap:12px;text-align:center}
+.pts b{font-size:44px;color:#ffd23c;display:block;line-height:1}.det{font-size:14px;color:#9db4c9}
+#frm{display:grid;gap:6px;text-align:left;background:#0d2133;border-radius:10px;padding:14px}
+#frm label{font-size:14px;color:#c9d8e6}#frm input:not([type=checkbox]){width:100%;min-height:48px;font:16px Fredoka,sans-serif;border:0;border-radius:8px;padding:0 12px;margin-bottom:6px}
+#frm .ck{display:flex;gap:8px;align-items:flex-start;margin:4px 0 8px}#frm .ck input{width:22px;height:22px;flex:none;margin:0}
+.erro{color:#ffb4a8;font-size:14px;margin:0}
+.rank{background:#0d2133;border-radius:10px;padding:12px 14px;text-align:left}.rank h3{margin:0 0 6px;font-size:18px;color:var(--az)}
+.rank ol{margin:0;padding-left:24px}.rank li{padding:3px 0}.rank li span{float:right;color:#ffd23c}.rank li.eu{color:#ffd23c;font-weight:600}
+.priv{font-size:13px;color:#9db4c9}
+.fim .env{background:var(--az);color:#0a1622;border:0}
+.fim h2{font-size:38px;line-height:1.05;margin:0;color:var(--az)}
+.fim p{margin:0;font-size:17px}
+.fim .dica{background:#0d2133;border-radius:8px;padding:12px;font-size:16px}
+.fim a,.fim button{display:block;min-height:50px;line-height:50px;border-radius:10px;font:700 17px Fredoka;text-decoration:none;border:0}
+.zap{background:#25d366;color:#05301a}
+.ig{background:#fff;color:var(--mar)}
+.fim button{background:transparent;color:#fff;border:2px solid #ffffff55}
+.nota{color:var(--sub);font-size:13px;margin-top:14px;text-align:center}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.dlg::after{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Tecnoar contra o Mofo</h1>
+<div class="con">
+  <div class="tela">
+    <canvas id="cv" width="480" height="576"></canvas>
+    <div class="hud" id="hud" hidden>
+      <div class="bar">Técnico <span id="thp"></span><i><s id="tb"></s></i></div>
+      <div class="bar m">Mofo <span id="mhp"></span><i><s id="mb"></s></i></div>
+    </div>
+    <div class="dlg" id="dlg" hidden><b id="who"></b><span id="txt"></span></div>
+  </div>
+  <div class="ctl" id="ctlMapa">
+    <div class="pad">
+      <button class="u" data-d="u" aria-label="Cima">▲</button>
+      <button class="l" data-d="l" aria-label="Esquerda">◀</button>
+      <button class="c" tabindex="-1" aria-hidden="true"></button>
+      <button class="r" data-d="r" aria-label="Direita">▶</button>
+      <button class="d" data-d="d" aria-label="Baixo">▼</button>
+    </div>
+    <button class="a" id="btA" aria-label="Botão de ação">A</button>
+  </div>
+  <div class="ctl" id="ctlBat" hidden>
+    <div class="menu">
+      <button id="b1">Bactericida <span>ataque</span></button>
+      <button id="b2">Lavagem com bolsa coletora <span id="n2"></span></button>
+      <button id="b3">Água gelada <span id="n3"></span></button>
+    </div>
+  </div>
+  <div class="marca">TECNOAR · Soluções em Climatização</div>
+  <div class="fim" id="fim" hidden>
+    <h2>Missão cumprida!</h2>
+    <p class="pts"><b id="pts">0</b>pontos</p>
+    <p class="det" id="det"></p>
+    <form id="frm" novalidate>
+      <label for="nome">Seu nome para o ranking</label>
+      <input id="nome" maxlength="30" autocomplete="given-name">
+      <label for="tel">WhatsApp (opcional): ganhe 10% de desconto na higienização</label>
+      <input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(15) 9 0000-0000">
+      <label class="ck"><input type="checkbox" id="aceite"> Aceito receber contato da Tecnoar pelo WhatsApp</label>
+      <button class="env" id="env">Entrar no ranking</button>
+      <p class="erro" id="erro" hidden></p>
+    </form>
+    <div class="dica" id="cupom" hidden>Seu cupom: <b>MOFO10</b><br>10% de desconto na higienização. Mande no WhatsApp para agendar.</div>
+    <div class="rank"><h3>Ranking</h3><ol id="lista"><li>Carregando...</li></ol></div>
+    <div class="dica">Na vida real é igual: higienizar o ar-condicionado a cada 6 meses evita mofo, mau cheiro e conta de luz alta.</div>
+    <a class="zap" id="zap" href="https://wa.me/5515988069557" target="_blank" rel="noopener">Chamar a Tecnoar no WhatsApp</a>
+    <p style="font-size:14px">(15) 98806-9557</p>
+    <a class="ig" href="https://instagram.com/tecnoar_sorocaba" target="_blank" rel="noopener">Seguir @tecnoar_sorocaba</a>
+    <button id="denovo" type="button">Jogar de novo</button>
+    <p class="priv">Seus dados ficam só com a Tecnoar e servem para contato sobre nossos serviços. O ranking mostra só o primeiro nome.</p>
+  </div>
+</div>
+<p class="nota">Use as setas (ou o direcional) para andar e A para falar.</p>
+</main>
+<script>
+{
+const MAP=["WWWWWWWWWWWW","W..........W","W.SSS...P..W","W..........W","W...RRRR...W","W...RRRR.T.W","W..........W","W..........W","WWWWWWDWWWWW"];
+const API='https://script.google.com/macros/s/AKfycbx848NQD9OLCFH9mfSDnZc2jh2vVb8o_AWuf_WpZOU3Ij_u3vzpUldvqiPUSRLwrC3Ydw/exec';
+const CL={x:9,y:3},T=16,L='#1d2a36';
+const cv=document.getElementById('cv'),x=cv.getContext('2d');
+const $=i=>document.getElementById(i);
+let S,mov=null,hold=null,fila=[],aoFim=null,hit=0,hitT=0,pop=null,busy=false;
+
+const base=()=>({fase:'mapa',px:6,py:7,esq:false,intro:false,falou:false,venceu:false,hp:30,mhp:40,lav:2,agua:2,ini:0,tempo:0,turnos:0,energia:0,pontos:0,nome:'',tel:'',enviado:false,cupom:false});
+function salva(){window.claude?.hot?.snapshot?.(()=>S)}
+
+function r(c,a,b,w,h){x.fillStyle=c;x.fillRect(a,b,w,h)}
+function rr(c,a,b,w,h,q,st){x.beginPath();x.moveTo(a+q,b);x.arcTo(a+w,b,a+w,b+h,q);x.arcTo(a+w,b+h,a,b+h,q);x.arcTo(a,b+h,a,b,q);x.arcTo(a,b,a+w,b,q);x.closePath();x.fillStyle=c;x.fill();if(st!==0){x.lineWidth=st||.6;x.strokeStyle=L;x.stroke()}}
+function el(c,a,b,rx,ry,st){x.beginPath();x.ellipse(a,b,rx,ry,0,0,Math.PI*2);x.fillStyle=c;x.fill();if(st){x.lineWidth=st;x.strokeStyle=L;x.stroke()}}
+function em(px,py,s,fl,f){x.save();x.translate(px+(fl?16*s:0),py);x.scale(fl?-s:s,s);f();x.restore()}
+
+function tecnico(t,anda){const p=anda?Math.sin(t/45)*1:0;
+  el('#00000030',8,15.6,5,1.2);
+  rr('#2b2b2b',5,11,2.7,4.3+p,1,.5);rr('#2b2b2b',8.3,11,2.7,4.3-p,1,.5);
+  rr('#111',4.5,14.4+p,3.6,1.5,.7,0);rr('#111',8,14.4-p,3.6,1.5,.7,0);
+  rr('#e8b48a',2.8,7.6,2.1,4,1,.5);rr('#e8b48a',11.1,7.6,2.1,4,1,.5);
+  rr('#2E5C8A',4,6.6,8,5.4,1.8);r('#1B3A5C',7.5,6.7,1,1.8);el('#fff',5.9,8.2,.75,.75);
+  el('#e8b48a',8,4.1,3.3,3.2,.6);
+  el(L,9.6,4.4,.42,.6);el(L,7.4,4.4,.42,.6);x.beginPath();x.arc(8.8,5.4,.9,.3,2.6);x.lineWidth=.35;x.strokeStyle=L;x.stroke();
+  x.beginPath();x.arc(8,3.5,3.5,Math.PI,0);x.closePath();x.fillStyle='#1B3A5C';x.fill();x.lineWidth=.6;x.strokeStyle=L;x.stroke();
+  rr('#1fb0ec',8.5,2.9,5,1.1,.5,.4)}
+
+function desCliente(t){const f=Math.sin(t/90)*1.2;
+  el('#00000030',8,15.6,5,1.2);
+  rr('#3a2a1a',4.3,1.2,7.4,8.5,3,.5);
+  rr('#3b5f8a',5,11,2.7,4.3,1,.5);rr('#3b5f8a',8.3,11,2.7,4.3,1,.5);
+  rr('#111',4.6,14.4,3.4,1.5,.7,0);rr('#111',8.1,14.4,3.4,1.5,.7,0);
+  rr('#e8b48a',2.8,7.6,2.1,4,1,.5);
+  rr('#c0392b',4,6.6,8,5.4,1.8);
+  x.save();x.translate(12,8);x.rotate(-.6+f*.25);rr('#e8b48a',-1,-4,2.1,4.5,1,.5);el('#ffd23c',0,-4.8,1.8,1.3,.4);x.restore();
+  el('#e8b48a',8,4.1,3.2,3.1,.6);
+  x.beginPath();x.arc(8,3.6,3.4,Math.PI*1.05,-.05);x.closePath();x.fillStyle='#3a2a1a';x.fill();
+  el(L,9.4,4.6,.4,.55);el(L,7.2,4.6,.4,.55);x.beginPath();x.arc(8.4,6.2,.6,Math.PI+.4,-.4);x.lineWidth=.35;x.strokeStyle=L;x.stroke();
+  el('#7fd3f5',4.6,3.4+((t/300)%3),.5,.75)}
+
+function mofo(t){
+  el('#00000030',8,15.4,6,1.3);
+  x.beginPath();for(let k=0;k<=36;k++){const a=k/36*Math.PI*2,q=6.3+Math.sin(a*7+t/280)*.55;const px=8+Math.cos(a)*q,py=8.6+Math.sin(a)*q*.88;k?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();
+  const g=x.createRadialGradient(6,5.5,1,8,9,8);g.addColorStop(0,'#a8cf5c');g.addColorStop(.55,'#5d8c32');g.addColorStop(1,'#2c4d1d');
+  x.fillStyle=g;x.fill();x.lineWidth=.6;x.strokeStyle=L;x.stroke();
+  el('#2c4d1d99',4.3,11,1.1,.8);el('#2c4d1d99',11.8,11.8,.9,.6);el('#2c4d1d99',10.6,3.9,.7,.5);el('#2c4d1d99',5,4.5,.5,.4);
+  el('#f4f4e8',6,7.4,1.8,2,.4);el('#f4f4e8',10.2,7.4,1.8,2,.4);el(L,6.5,7.9,.85,.95);el(L,10.6,7.9,.85,.95);el('#fff',6.8,7.5,.3,.3);el('#fff',10.9,7.5,.3,.3);
+  x.lineWidth=.6;x.strokeStyle=L;x.beginPath();x.moveTo(4.2,4.9);x.lineTo(7.4,5.9);x.moveTo(12,4.9);x.lineTo(8.8,5.9);x.stroke();
+  rr('#3a1c1c',5.4,10.4,5.4,2.4,1.1,.5);r('#f4f4e8',6.3,10.45,1,.9);r('#f4f4e8',8.9,10.45,1,.9)}
+
+function ar(px,py){x.save();x.translate(px,py);rr('#f4f8fb',0,0,24,8.5,2,.6);r('#d5dee6',1.5,5.2,21,1.8);
+  x.strokeStyle='#9fb3c2';x.lineWidth=.3;x.beginPath();for(let i=0;i<10;i++){x.moveTo(3+i*2,5.3);x.lineTo(3+i*2,6.9)}x.stroke();el('#1fb0ec',21.3,2.2,.6,.6);x.restore()}
+
+const solido=(i,j)=>/[WSPTD]/.test(MAP[j]?.[i]??"W")||(i===CL.x&&j===CL.y);
+function sala(){
+  r('#c4925e',16,16,160,112);
+  for(let j=1;j<8;j++){r('#ad7b4c',16,j*16,160,.5);for(let i=0;i<4;i++)r('#ad7b4c',16+((j*37+i*53)%40)+i*40,j*16,.5,16)}
+  r('#e6eef4',0,0,192,16);r('#cfdbe5',0,12.5,192,3);r('#8a6a4a',0,15.2,192,.8);
+  rr('#bfe3f5',26,2,22,9,1,.5);r('#fff',36.7,2.3,.6,8.4);rr('#bfe3f5',140,2,22,9,1,.5);r('#fff',150.7,2.3,.6,8.4);
+  r('#2f4357',0,16,16,128);r('#2f4357',176,16,16,128);r('#2f4357',0,128,192,16);
+  rr('#7a5233',97,128.5,14,15.5,1.5);el('#e0c060',108,136,.8,.8);
+  rr('#1fb0ec',64,64,64,32,5,0);rr('#2E5C8A',66,66,60,28,4,0);
+  el('#00000025',56,48,26,3);rr('#4d5e70',31,29,50,18,4);rr('#6b7f93',35,35,20,9,2,.4);rr('#6b7f93',57,35,20,9,2,.4);rr('#4d5e70',28,33,7,14,2.5);rr('#4d5e70',77,33,7,14,2.5);
+  el('#00000025',136,48,7,1.6);rr('#8b4a2b',131,40.5,10,7.5,1.5);el('#3f6b2a',136,35.5,6.5,6,.5);el('#7aa23f',133.5,33.5,2.6,2,0);el('#7aa23f',139.5,37,2,1.6,0);
+  el('#00000025',152,94,8,2);rr('#7a5233',145,82,14,10,2);rr('#9a6d45',146,83,12,4,1.5,0);rr('#fff',150,78.5,3.4,3.6,.6,.4)}
+
+function desenhaMapa(t){
+  let gx=S.px,gy=S.py;
+  if(mov){const k=Math.min(1,(t-mov.t0)/150);gx=mov.ax+(S.px-mov.ax)*k;gy=mov.ay+(S.py-mov.ay)*k;if(k>=1)mov=null}
+  const cam=Math.max(0,Math.min(72,gx*T+8-60));r('#2f4357',0,0,120,144);x.save();x.translate(-cam,0);
+  sala();ar(76,2);
+  if(!S.venceu){for(let k=0;k<6;k++){const y=(t/40+k*5)%20;x.globalAlpha=1-y/20;el(k%2?'#7aa23f':'#4f7a2c',80+k*2.6,11+y,.7,.7)}x.globalAlpha=1}
+  else{x.globalAlpha=.7;x.strokeStyle='#bfe9ff';x.lineWidth=.8;x.beginPath();for(let k=0;k<4;k++){const y=(t/30+k*5)%16;x.moveTo(80+k*4,11+y);x.lineTo(82+k*4,11+y)}x.stroke();x.globalAlpha=1}
+  em(CL.x*T,CL.y*T-2,1,true,()=>desCliente(t));
+  em(gx*T,gy*T-2,1,S.esq,()=>tecnico(t,!!mov||!!hold));
+  if(!S.falou&&!fila.length){const b=Math.sin(t/200)*2;rr('#ffd23c',CL.x*T+6.5,CL.y*T-12+b,3,6,1.4,.5);el('#ffd23c',CL.x*T+8,CL.y*T-3.5+b,1.4,1.4,.5)}
+  x.restore()}
+
+function desenhaBatalha(t){
+  r('#e6eef4',0,0,120,78);r('#cfdbe5',0,70,120,8);r('#8a6a4a',0,77,120,1);r('#c4925e',0,78,120,66);
+  for(let i=0;i<8;i++)r('#ad7b4c',i*16+((i*7)%10),78,.5,66);
+  ar(6,22);
+  if(S.mhp>0){const sh=t<hitT?(Math.random()*6-3):0,bob=Math.sin(t/260)*2;
+    if(!(t<hitT&&Math.floor(t/60)%2))em(62+sh,24+bob,3.4,false,()=>mofo(t))}
+  const tsh=t<hit?(Math.random()*4-2):0;em(2+tsh,82,3.4,false,()=>tecnico(t,false));
+  if(pop&&t<pop.ate){x.font='700 12px Fredoka,sans-serif';x.textAlign='center';x.lineWidth=3;x.strokeStyle='#000';const y=pop.y-(1-(pop.ate-t)/900)*12;x.strokeText(pop.txt,pop.x,y);x.fillStyle=pop.cor;x.fillText(pop.txt,pop.x,y)}
+}
+
+function loop(t){x.setTransform(4,0,0,4,0,0);
+  if(S.fase==='batalha')desenhaBatalha(t);else desenhaMapa(t);
+  if(S.fase==='mapa'&&hold&&!mov&&!fila.length)anda(hold);
+  requestAnimationFrame(loop)}
+
+function anda(d){const dx={l:-1,r:1}[d]||0,dy={u:-1,d:1}[d]||0;if(dx)S.esq=dx<0;
+  const nx=S.px+dx,ny=S.py+dy;if(solido(nx,ny))return;
+  mov={ax:S.px,ay:S.py,t0:performance.now()};S.px=nx;S.py=ny;salva();
+  if(S.py===1&&S.px>=4&&S.px<=6)setTimeout(()=>{if(!fila.length)noAr()},160)}
+
+function fala(lista,cb){fila=lista.slice();aoFim=cb||null;mostra()}
+function mostra(){const d=$('dlg');if(!fila.length){d.hidden=true;const f=aoFim;aoFim=null;f&&f();return}
+  const [w,tx]=fila[0];$('who').textContent=w;$('txt').textContent=tx;d.hidden=false}
+function avanca(){if(busy)return;if(fila.length){fila.shift();mostra()}}
+
+function acao(){
+  if(fila.length)return avanca();
+  if(S.fase!=='mapa')return;
+  if(Math.abs(S.px-CL.x)+Math.abs(S.py-CL.y)===1)return cliente();
+  if(S.py===1&&S.px>=4&&S.px<=6)return noAr();
+}
+function cliente(){
+  if(S.venceu)return fala([['Dona Cida','Que ventinho gelado! Muito obrigada!']]);
+  if(S.falou)return fala([['Dona Cida','O ar fica ali na parede, em cima. Por favor, dá um jeito nisso!']]);
+  fala([['Dona Cida','Ainda bem que você chegou! O ar não gela nada e tá saindo um cheiro horrível...'],['Técnico','Deixa comigo. Vou dar uma olhada no aparelho.'],['','Vá até o ar-condicionado na parede e aperte A.']],()=>{S.falou=true;salva()});
+}
+function noAr(){
+  if(S.venceu)return fala([['Técnico','Limpinho e gelando. Serviço feito!']]);
+  if(!S.falou)return fala([['Técnico','Melhor falar com a cliente primeiro.']]);
+  fala([['Técnico','Hmm... tá saindo um pó verde daqui. Isso é mofo!'],['','O MOFO saiu de dentro do ar-condicionado!']],batalha);
+}
+
+function hud(){$('thp').textContent=S.hp+'/30';$('mhp').textContent=Math.max(0,S.mhp)+'/40';
+  $('tb').style.width=S.hp/30*100+'%';$('mb').style.width=Math.max(0,S.mhp)/40*100+'%';
+  $('n2').textContent=S.lav+' de 2';$('n3').textContent=S.agua+' de 2 · cura';
+  $('b2').disabled=busy||!S.lav;$('b3').disabled=busy||!S.agua;$('b1').disabled=busy}
+function telas(){const b=S.fase==='batalha',f=S.fase==='fim';document.querySelector('.tela').hidden=f;$('ctlMapa').hidden=b||f;$('ctlBat').hidden=!b||f;$('hud').hidden=!b;$('fim').hidden=S.fase!=='fim';if(b)hud()}
+function batalha(){S.fase='batalha';S.hp=30;S.mhp=40;S.lav=2;S.agua=2;busy=false;salva();telas();
+  fala([['','O Mofo quer briga! Escolha uma ação.']])}
+
+const esp=ms=>new Promise(r=>setTimeout(r,ms));
+const sorte=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+async function turno(tipo){
+  if(busy||S.fase!=='batalha')return;busy=true;S.turnos++;fila=[];$('dlg').hidden=true;hud();
+  const now=()=>performance.now();
+  if(tipo===3){const c=Math.min(30-S.hp,12);S.hp+=c;S.agua--;pop={txt:'+'+c,x:30,y:84,cor:'#7fe0ff',ate:now()+900};
+    msg('Técnico','Um gole de água gelada. Recuperou '+c+' de energia.')}
+  else{const dano=tipo===2?sorte(14,19):sorte(7,11);if(tipo===2)S.lav--;
+    S.mhp-=dano;hitT=now()+400;pop={txt:'-'+dano,x:90,y:28,cor:'#ffd23c',ate:now()+900};
+    msg('Técnico',tipo===2?'Lavagem com bolsa coletora! A sujeira desceu toda. Tirou '+dano+'.':'Spray de bactericida na serpentina! Tirou '+dano+'.')}
+  hud();salva();await esp(1300);
+  if(S.mhp<=0){busy=false;S.venceu=true;S.tempo=S.ini?Math.max(10,Math.round((Date.now()-S.ini)/1000)):60;S.energia=Math.max(1,S.hp);S.pontos=Math.max(100,Math.round(1000+S.energia*20-S.turnos*30-S.tempo*2));S.fase='mapa';S.px=5;S.py=2;S.esq=false;salva();telas();
+    return fala([['','O Mofo foi eliminado!'],['Dona Cida','Que ventinho gelado! E o cheiro sumiu!'],['Técnico','Pra ele não voltar, o ideal é higienizar a cada 6 meses.']],()=>{S.fase='fim';salva();telas();final()})}
+  const g=[['soltou uma nuvem de esporos',4,7],['espalhou cheiro de chulé',3,6],['entupiu o dreno e molhou a parede',5,8]][sorte(0,2)];
+  const d=sorte(g[1],g[2]);S.hp=Math.max(0,S.hp-d);hit=now()+400;pop={txt:'-'+d,x:30,y:84,cor:'#ff7a6a',ate:now()+900};
+  msg('Mofo','O Mofo '+g[0]+'! Você perdeu '+d+'.');hud();salva();await esp(1300);
+  busy=false;
+  if(S.hp<=0){return fala([['','O Mofo venceu desta vez... Respire fundo e tente de novo!']],batalha)}
+  hud();fala([['','Sua vez. Escolha uma ação.']]);
+}
+function msg(w,t){$('who').textContent=w;$('txt').textContent=t;$('dlg').hidden=false}
+
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function lista(top){const l=$('lista');if(!top||!top.length){l.innerHTML='<li>Seja o primeiro do ranking!</li>';return}
+  const eu=(S.nome||'').split(' ')[0].toLowerCase();l.innerHTML=top.map(t=>'<li'+(S.enviado&&t.n.toLowerCase()===eu?' class="eu"':'')+'>'+esc(t.n)+'<span>'+(+t.p)+'</span></li>').join('')}
+function zap(){$('zap').href='https://wa.me/5515988069557?text='+encodeURIComponent(S.cupom?'Olá! Joguei o Tecnoar contra o Mofo e quero usar o cupom MOFO10 na higienização.':'Olá! Joguei o Tecnoar contra o Mofo e quero agendar uma higienização.')}
+async function final(){$('pts').textContent=S.pontos;$('det').textContent=S.tempo+' segundos · '+S.turnos+' turnos · energia '+S.energia+'/30';
+  $('nome').value=S.nome;$('tel').value=S.tel;$('frm').hidden=S.enviado;$('cupom').hidden=!S.cupom;zap();
+  try{const r=await fetch(API);const j=await r.json();lista(j.top)}catch(e){$('lista').innerHTML='<li>Ranking indisponível agora.</li>'}}
+async function enviar(e){e.preventDefault();const er=$('erro'),nome=$('nome').value.trim(),tel=$('tel').value.replace(/\D/g,''),ac=$('aceite').checked;
+  const erro=t=>{er.textContent=t;er.hidden=false};er.hidden=true;
+  if(nome.length<2)return erro('Escreva seu nome.');
+  if(tel&&(tel.length<10||tel.length>13))return erro('Confira o número do WhatsApp, com DDD.');
+  if(tel&&!ac)return erro('Para ganhar o cupom, marque a caixinha de contato.');
+  const b=$('env');b.disabled=true;b.textContent='Enviando...';
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({nome,tel,aceite:ac,tempo:S.tempo,energia:S.energia,turnos:S.turnos})});const j=await r.json();
+    if(!j.ok)throw 0;S.enviado=true;S.cupom=!!tel;salva();$('frm').hidden=true;$('cupom').hidden=!S.cupom;zap();lista(j.top)}
+  catch(x){erro('Não foi possível enviar agora. Tente de novo.')}
+  b.disabled=false;b.textContent='Entrar no ranking'}
+$('frm').addEventListener('submit',enviar);
+$('nome').addEventListener('input',e=>{S.nome=e.target.value;salva()});$('tel').addEventListener('input',e=>{S.tel=e.target.value;salva()});
+function start(d){S=Object.assign(base(),d&&d.fase?d:{});busy=false;telas();if(S.fase==='fim')final();
+  if(S.fase==='batalha')fala([['','A batalha continua! Escolha uma ação.']]);
+  else if(!S.intro)fala([['','Sorocaba, 38 graus. A Dona Cida chamou a Tecnoar: o ar-condicionado parou de gelar.'],['','Use as setas para andar. Chegue perto da Dona Cida e aperte A para conversar.']],()=>{S.intro=true;S.ini=Date.now();salva()});
+  salva();requestAnimationFrame(loop)}
+
+document.querySelectorAll('.pad [data-d]').forEach(b=>{
+  b.addEventListener('pointerdown',e=>{e.preventDefault();hold=b.dataset.d;if(fila.length)return;if(!mov)anda(hold)});
+  for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{if(hold===b.dataset.d)hold=null})});
+$('btA').addEventListener('pointerdown',e=>{e.preventDefault();acao()});
+$('btA').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();acao()}});
+$('dlg').addEventListener('click',avanca);
+$('b1').onclick=()=>turno(1);$('b2').onclick=()=>turno(2);$('b3').onclick=()=>turno(3);
+$('denovo').onclick=()=>{S=base();S.intro=true;S.ini=Date.now();salva();telas();fala([['','De volta à casa da Dona Cida. Converse com ela para começar.']])};
+const K={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',s:'d',a:'l',d:'r'};
+addEventListener('keydown',e=>{if(K[e.key]&&S.fase==='mapa'){e.preventDefault();hold=K[e.key]}
+  else if([' ','Enter','z','Z'].includes(e.key)&&!/BUTTON|A|INPUT/.test(e.target.tagName)){e.preventDefault();acao()}});
+addEventListener('keyup',e=>{if(K[e.key]===hold)hold=null});
+
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
