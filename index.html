@@ -412,6 +412,7 @@ footer .bt{width:100%;display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:s
 <label class="f">Seu nome<input id="pnome" autocomplete="name" placeholder="Como podemos chamar você?" required></label>
 <label class="f">Serviço<select id="pserv" required><option value="">Escolha...</option><option>Instalação</option><option>Higienização</option><option>Manutenção / conserto</option><option>Infraestrutura</option><option>Contrato para empresa</option><option>Outro</option></select></label>
 <label class="f">Bairro / cidade<input id="pbairro" placeholder="Ex.: Campolim, Sorocaba"></label>
+<label class="f">Seu WhatsApp (opcional)<input id="ptel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(15) 9 9999-9999"></label>
 <label class="f">Quer contar algo? (opcional)<textarea id="pmsg" style="min-height:80px" placeholder="Ex.: quarto de 12 m², ar pingando..."></textarea></label>
 <button class="btn" type="submit">Continuar no WhatsApp <svg class="i"><use href="#arr"/></svg></button>
 </form>
@@ -420,18 +421,21 @@ footer .bt{width:100%;display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:s
 <script>
 {
 const zap=t=>'https://wa.me/5515988069557?text='+encodeURIComponent(t);
+const CAD='https://script.google.com/macros/s/AKfycbxc9pLxl9T1hKm9vbwBrSjJspNutWYdKkTeYH4jf31FA28Heq5HrI7JMMiQcteB9qUo/exec';
+const cad=d=>{try{fetch(CAD,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify(d)}).catch(()=>{})}catch(_){}};
 for(const a of document.querySelectorAll('[data-zap]')){a.href=zap(a.dataset.zap);a.target='_blank';a.rel='noopener'}
 const dg=document.getElementById('pre');let extra='',base='';
 const lembra=()=>{try{return JSON.parse(localStorage.getItem('tec-pre')||'{}')}catch(_){return{}}};
 const abre=(serv,ex,bs)=>{base=bs;if(!dg.showModal)return false;const l=lembra(),f=i=>document.getElementById(i);
-  f('pnome').value=f('pnome').value||l.n||'';f('pbairro').value=f('pbairro').value||l.b||'';f('pserv').value=serv||'';f('pmsg').value='';extra=ex||'';dg.showModal();return true};
+  f('pnome').value=f('pnome').value||l.n||'';f('pbairro').value=f('pbairro').value||l.b||'';f('ptel').value=f('ptel').value||l.t||'';f('pserv').value=serv||'';f('pmsg').value='';extra=ex||'';dg.showModal();return true};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-zap],#czap');if(!a)return;
   const ex=a.id=='czap'?decodeURIComponent((a.href.split('text=')[1]||'')).replace(/^Olá! Vim pelo site\. /,'').replace(/ Quero um orçamento\.$/,''):'';
   if(abre(a.dataset.serv||(a.id=='czap'?'Instalação':''),ex,a.dataset.zap||'Olá! Vim pelo site da Tecnoar e quero um orçamento.'))e.preventDefault()});
 document.getElementById('prex').onclick=()=>dg.close();
 dg.addEventListener('click',e=>{if(e.target==dg)dg.close()});
 document.getElementById('pref').addEventListener('submit',e=>{e.preventDefault();const v=i=>document.getElementById(i).value.trim();
-  try{localStorage.setItem('tec-pre',JSON.stringify({n:v('pnome'),b:v('pbairro')}))}catch(_){}
+  try{localStorage.setItem('tec-pre',JSON.stringify({n:v('pnome'),b:v('pbairro'),t:v('ptel')}))}catch(_){}
+  cad({n:v('pnome'),s:v('pserv'),b:v('pbairro'),tel:v('ptel'),m:[extra,v('pmsg')].filter(Boolean).join(' — '),o:'pre-cadastro'});
   const t=[base,'Nome: '+v('pnome'),'Serviço: '+v('pserv'),'Bairro/cidade: '+(v('pbairro')||'-'),extra,v('pmsg')].filter(Boolean).join('\n');
   window.open(zap(t),'_blank','noopener');dg.close()});
 const $=i=>document.getElementById(i),TAM=[9000,12000,18000,24000,30000,36000,48000,60000];
@@ -447,6 +451,7 @@ const ba=$('ba'),r=ba.querySelector('input');r.addEventListener('input',()=>ba.s
 const g=$('gal'),mv=d=>g.scrollBy({left:d*(g.firstElementChild.offsetWidth+18),behavior:'smooth'});
 $('prev').onclick=()=>mv(-1);$('next').onclick=()=>mv(1);
 $('orc').addEventListener('submit',e=>{e.preventDefault();
+  cad({n:$('nome').value,s:$('serv').value,b:$('bairro').value,m:$('msg').value,o:'formulario'});
   const t=`Olá! Vim pelo site da Tecnoar.\nNome: ${$('nome').value}\nServiço: ${$('serv').value}\nBairro/cidade: ${$('bairro').value||'-'}\n${$('msg').value}`;
   window.open(zap(t.trim()),'_blank','noopener');});
 const nl=[...document.querySelectorAll('.nav nav a')],secs=nl.map(a=>document.querySelector(a.getAttribute('href')));
